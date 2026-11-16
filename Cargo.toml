@@ -80,6 +80,10 @@ libc = { version = "0.2.176", default-features = false }
 [target.'cfg(target_os = "vxworks")'.dependencies]
 libc = { version = "0.2.176", default-features = false }
 
+# ic (this fork): deterministic, NOT cryptographically secure. See SECURITY.md.
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown", getrandom_backend = "ic"))'.dependencies]
+ic-cdk = { version = "0.20", default-features = false }
+
 # wasm_js
 # Note: on major version bump update version of `wasm-bindgen-test`
 # used by the Web WASM job in `.github/workflows/tests.yml`
@@ -91,7 +95,7 @@ js-sys = { version = "0.3.77", default-features = false, optional = true }
 [lints.rust.unexpected_cfgs]
 level = "warn"
 check-cfg = [
-  'cfg(getrandom_backend, values("custom", "efi_rng", "rdrand", "rndr", "linux_getrandom", "linux_raw", "windows_legacy", "unsupported", "extern_impl"))',
+  'cfg(getrandom_backend, values("custom", "efi_rng", "rdrand", "rndr", "linux_getrandom", "linux_raw", "windows_legacy", "unsupported", "extern_impl", "ic"))',
   'cfg(getrandom_msan)',
   'cfg(getrandom_test_linux_fallback)',
   'cfg(getrandom_test_linux_without_fallback)',
