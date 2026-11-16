@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability in the ic backend
+    url: https://github.com/DrJesseGlass/getrandom/security/advisories/new
+    about: Report it privately. Only you and the maintainer see the draft advisory (SECURITY.md).
+  - name: Anything not about the ic backend
+    url: https://github.com/rust-random/getrandom/issues
+    about: This fork changes one backend. Everything else is upstream's code and is fixed there.

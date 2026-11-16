@@ -1,17 +1,47 @@
+# Dependabot for the fork. GitHub reads this file from the default branch
+# only, so it does nothing while the default branch is `master`, which
+# mirrors upstream and carries upstream's own copy.
+#
+# What it does: security updates for every advisory against a dependency
+# in Cargo.lock (GitHub's advisory database includes RustSec), and routine
+# updates for the one dependency the fork adds, ic-cdk. Each is a pull
+# request, tested by workflows/ic.yml.
+#
+# What it leaves alone: every other dependency is upstream's. Upstream
+# bumps them in its own Cargo.lock, and they arrive here when the fork is
+# moved onto a newer upstream. Bumping them here as well would make every
+# such move a Cargo.lock conflict, for no gain: this is a library, so its
+# lock decides only what this repo's own builds run against, never what a
+# consumer resolves.
+#
+# Dependabot pushes its pull requests to branches named dependabot/<...>.
+# Git cannot create those while a branch named plainly `dependabot` exists
+# (a ref cannot be both a file and a directory), and Dependabot then opens
+# nothing, silently from the repo's side. Never name a branch `dependabot`;
+# the job log under Insights > Dependency graph > Dependabot shows the
+# failure when it happens.
 version: 2
 updates:
-- package-ecosystem: cargo
-  directory: "/"
-  versioning-strategy: lockfile-only
-  allow:
-    - dependency-type: "all"
-  schedule:
-    interval: weekly
-  groups:
-    all-deps:
-      patterns:
-        - "*"
-- package-ecosystem: "github-actions"
-  directory: "/"
-  schedule:
-    interval: weekly
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    # Security updates ignore this list and still come for any dependency.
+    allow:
+      - dependency-name: ic-cdk
+    ignore:
+      # The requirement in Cargo.toml is 0.20, and a canister links this
+      # crate's ic-cdk beside its own. At 0.x a minor bump is a breaking
+      # one, so moving it here ahead of the consumers (ic-dev-kit-rs and
+      # the canisters built on it) would put two ic-cdks in their modules.
+      # It moves by hand, with them; only patches come on their own.
+      - dependency-name: ic-cdk
+        update-types: [version-update:semver-major, version-update:semver-minor]
+
+# Not covered, deliberately: github-actions. Every workflow but ic.yml is
+# upstream's and is bumped upstream. ic.yml uses one action,
+# actions/checkout, kept at the version upstream's workflows use.

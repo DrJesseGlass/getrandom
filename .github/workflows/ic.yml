@@ -1,0 +1,56 @@
+# The fork's own check. Upstream's workflows run only for `master`, so
+# without this a pull request against the fork's branch, Dependabot's
+# included, would be tested by nothing.
+#
+# It builds what a canister builds: wasm32-unknown-unknown with the `ic`
+# backend. The `wasm_js` rows are the case that sent the fork to 0.4: a
+# dependency (zip 9, through candle-core) enables that feature on every
+# wasm32 target, and upstream 0.4.3 does not compile with it and an opt-in
+# backend together. The `custom` row covers the same fix for consumers
+# that bring their own backend.
+name: ic
+
+on:
+  pull_request:
+  push:
+    branches: ['determinism*']
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  build:
+    name: ${{ matrix.backend }} ${{ matrix.features }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { backend: ic, features: "" }
+          - { backend: ic, features: "wasm_js" }
+          - { backend: ic, features: "wasm_js,std,sys_rng" }
+          - { backend: custom, features: "wasm_js" }
+    env:
+      RUSTFLAGS: -Dwarnings --cfg getrandom_backend="${{ matrix.backend }}"
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add wasm32-unknown-unknown
+      # --locked: a change that would rewrite Cargo.lock fails here rather
+      # than passing on a dependency graph nobody committed.
+      - run: cargo build --locked --target wasm32-unknown-unknown --features "${{ matrix.features }}"
+
+  # Without the cfg the fork must be upstream: the host's own backend, and
+  # upstream's tests passing on it.
+  inert:
+    name: no cfg, host tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTFLAGS: -Dwarnings
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --locked
