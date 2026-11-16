@@ -177,10 +177,19 @@ impl Error {
             Error::IOS_RANDOM_GEN => "SecRandomCopyBytes: iOS Security framework failure",
             #[cfg(all(windows, target_vendor = "win7"))]
             Error::WINDOWS_RTL_GEN_RANDOM => "RtlGenRandom: Windows system function failure",
+            // `WEB_CRYPTO` exists only when the `wasm_js` backend is the one
+            // compiled, which an opt-in backend overrides even with the
+            // feature enabled (a dependency such as `zip` can enable it).
             #[cfg(all(
                 feature = "wasm_js",
                 target_arch = "wasm32",
-                any(target_os = "unknown", target_os = "none")
+                any(target_os = "unknown", target_os = "none"),
+                not(any(
+                    getrandom_backend = "custom",
+                    getrandom_backend = "ic",
+                    getrandom_backend = "unsupported",
+                    getrandom_backend = "extern_impl",
+                ))
             ))]
             Error::WEB_CRYPTO => "Web Crypto API is unavailable",
             #[cfg(target_os = "vxworks")]
