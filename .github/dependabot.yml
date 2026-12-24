@@ -23,6 +23,8 @@
 version: 2
 updates:
   - package-ecosystem: cargo
+    assignees:
+      - DrJesseGlass
     directory: /
     schedule:
       interval: weekly
